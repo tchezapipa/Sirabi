@@ -152,7 +152,7 @@ app.use((err, req, res, _next) => {
   if (/already exists|already contains|index.*unique/i.test(msg)) {
     return res.status(409).json({ success: false, error: 'Já existe um registo com estes dados únicos.' });
   }
-  console.error('❌ Erro não tratado:', msg);
+  console.error('❌ Erro não tratado:', msg, err.stack);
   if (req.path && req.path.startsWith('/api/auth') && req.user) {
     writeAudit(req, 'ERROR', 'api', null, { path: req.path, message: msg.slice(0, 200) }).catch(() => {});
   }
