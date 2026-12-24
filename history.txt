@@ -1,0 +1,5 @@
+#V2
+DEFINE TABLE t SCHEMAFULL;
+DEFINE FIELD h ON t TYPE array<object> FLEXIBLE DEFAULT [];
+CREATE t CONTENT { h: [{ from: NONE, to: 'x', at: time::now(), flag: true }] };
+SELECT * FROM t;

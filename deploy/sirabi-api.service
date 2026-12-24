@@ -1,0 +1,26 @@
+[Unit]
+Description=SIRABI - API REST (Node.js/Express + SurrealDB)
+After=network.target surrealdb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sirabi
+Group=sirabi
+WorkingDirectory=/opt/sirabi/backend
+EnvironmentFile=/opt/sirabi/backend/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sirabi/uploads /var/lib/sirabi/backups
+# Uploads/backups em produção (definir também em .env):
+#   UPLOADS_DIR=/var/lib/sirabi/uploads
+#   BACKUP_DIR=/var/lib/sirabi/backups
+# Ajuste o utilizador/grupo e o nó SurrealDB conforme a instalação.
+
+[Install]
+WantedBy=multi-user.target

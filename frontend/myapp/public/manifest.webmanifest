@@ -1,0 +1,19 @@
+{
+  "name": "SIRABI — Registo de Adultos sem BI",
+  "short_name": "SIRABI",
+  "description": "Sistema de Registo e Acompanhamento de Adultos sem Bilhete de Identidade em Angola",
+  "lang": "pt-AO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070d1a",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
