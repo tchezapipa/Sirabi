@@ -1,6 +1,6 @@
 /* SIRABI - Service Worker (cache do shell da aplicação; API sempre em rede) */
 const CACHE_NAME = 'sirabi-shell-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/SIRABI-logo.png', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

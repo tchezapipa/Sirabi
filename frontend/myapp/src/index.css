@@ -1,18 +1,18 @@
 /* ============================================================
    SIRABI - Estilos globais (CSS próprio, sem framework)
-   Tema escuro institucional (azul-marinho + dourado)
+   Tema institucional dourado + branco
    ============================================================ */
 :root {
-  --bg: #070d1a;
-  --bg-soft: #0b1426;
-  --panel: #0f1b33;
-  --panel-2: #14233f;
-  --panel-3: #1a2c4d;
-  --border: #22375c;
-  --border-soft: #1a2b4a;
-  --text: #e8eefb;
-  --text-soft: #c3cfe3;
-  --muted: #8ea2c0;
+  --bg: #1e3a5f;
+  --bg-soft: #2d4a7c;
+  --panel: #3a5ba0;
+  --panel-2: #4a70c8;
+  --panel-3: #5b85d2;
+  --border: #7a9cc4;
+  --border-soft: #6a8cc4;
+  --text: #f0f4f8;
+  --text-soft: #aab8d0;
+  --muted: #79a8e0;
   --accent: #eab308;
   --accent-strong: #facc15;
   --accent-ink: #1c1502;
