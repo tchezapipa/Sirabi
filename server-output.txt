@@ -1,0 +1,2 @@
+🚀 SIRABI API em http://localhost:3001 (development)
+❤️  Health check: http://localhost:3001/health
