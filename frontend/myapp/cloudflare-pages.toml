@@ -1,0 +1,17 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[dev]
+  port = 3008
+
+[functions]
+  # Cloudflare Functions para API routes se necessário
+  # directory = "src/functions"
+
+[env]
+  # Variáveis de ambiente serão definidas no painel do Cloudflare
+  # VITE_SURBALB_URL = "https://seu-backend.cloudfare.workers.dev"
+  # VITE_SURBALB_NS = "sirabi"
+  # VITE_SURBALB_DB = "sirabi"
+  # VITE_JWT_SECRET = "minha-secret-chave"
