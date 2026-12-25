@@ -1,0 +1,12 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The website is the React + Vite app in frontend/myapp (npm).
+[build]
+  base = "frontend/myapp"
+  # Install first: preview builds can run this command without installing dependencies.
+  command = "npm ci && npm run build"
+  publish = "dist" # relative to base
+
+[build.environment]
+  # Vite 8 needs Node ^20.19 or >=22.12; the README asks for Node 22 or newer.
+  NODE_VERSION = "22"
