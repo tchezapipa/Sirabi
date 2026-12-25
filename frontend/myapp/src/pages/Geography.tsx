@@ -8,9 +8,6 @@ import { GeoPicker } from '../components/GeoPicker';
 import { EMPTY_GEO } from '../components/geoTypes';
 import type { GeoSelection } from '../components/geoTypes';
 
-// URL do mapa externo de Angola (MIREX/Turquia)
-const EXTERNAL_MAP_URL = 'https://turquia.mirex.gov.ao/web/mapa-de-angola';
-
 interface AgentFormState {
   full_name: string;
   registration_number: string;
@@ -296,15 +293,6 @@ export function GeographyPage() {
         <div>
           <h1>Geografia e agentes</h1>
           <p>Estrutura geográfica de Angola (províncias → municípios → comunas → bairros) e agentes de registo. As 18 províncias são carregadas nas migrações; municípios, comunas e bairros são geridos aqui.</p>
-          {canManage && (
-            <button type="button" className="btn btn-link" onClick={() => window.open(EXTERNAL_MAP_URL, '_blank')}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-3 3A5 5 0 0 0 10 13z" />
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l3-3A5 5 0 0 0 14 11z" />
-              </svg>
-              Ver mapa externo
-            </button>
-          )}
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => { void loadProvinces(); void loadAgents(); }}>↻ Atualizar</button>
       </div>
