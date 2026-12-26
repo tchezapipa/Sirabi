@@ -6,8 +6,8 @@
   port = 3008
 
 [functions]
-  # Cloudflare Functions para API routes se necessário
-  # directory = "src/functions"
+  # Cloudflare Functions para API routes se necessǭrio
+  directory = "src"
 
 [env]
   # Variáveis de ambiente serão definidas no painel do Cloudflare
