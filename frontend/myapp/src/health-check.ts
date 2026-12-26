@@ -1,6 +1,7 @@
 /**
  * Health Check Endpoint para Cloudflare Pages Function
  * Verifica se as variáveis de ambiente do SurrealDB estão configuradas
+ * e retorna status geral da aplicação.
  */
 
 // Interface das variáveis de ambiente esperadas
@@ -12,7 +13,7 @@ export interface Env {
   SURREALDB_PASS: string;
 }
 
-// Health Check GET Handler para Cloudflare Pages
+// Health Check GET Handler principal - Verifica SurrealDB e status da aplicação
 export const onRequestGet = async ({ env }: { env: Env }) => {
   const databaseConfigured = Boolean(
     env.SURREALDB_URL &&
@@ -27,6 +28,10 @@ export const onRequestGet = async ({ env }: { env: Env }) => {
       status: "success",
       backend: "active",
       databaseConfigured,
+      // Informações adicionais do Cloudflare
+      service: "Cloudflare Pages Functions",
+      tracing: "ready",
+      timestamp: new Date().toISOString(),
     }),
     {
       headers: {
@@ -41,6 +46,7 @@ export const onRequestGet = async ({ env }: { env: Env }) => {
 
 /**
  * Health Check POST Handler (opcional)
+ * Validar configuração das variáveis de ambiente do SurrealDB
  */
 export const onRequestPost = async ({ env }: { env: Env }) => {
   // Validar que todas as variáveis necessárias estão presentes
@@ -94,4 +100,4 @@ export const onRequestOptions = async () => {
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
     },
   });
-}
+};
