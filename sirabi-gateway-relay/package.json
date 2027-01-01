@@ -1,0 +1,14 @@
+{
+  "name": "sirabi-gateway-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIRABI - Relay de borda Cloudflare Worker + agente local para publicar o gateway Express via HTTPS sem IP público dedicado",
+  "type": "module",
+  "scripts": {
+    "agent": "node agent.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

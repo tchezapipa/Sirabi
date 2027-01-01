@@ -144,8 +144,9 @@ export function createApp() {
 
 if (require.main === module) {
   const app = createApp();
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, config.host, () => {
     logAudit('GATEWAY_STARTED', {
+      host: config.host,
       port: config.port,
       env: config.env,
       private_api: config.privateApiUrl,

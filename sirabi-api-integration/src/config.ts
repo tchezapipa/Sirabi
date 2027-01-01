@@ -64,6 +64,7 @@ const turnstileSecretKey = str('TURNSTILE_SECRET_KEY', '');
 export const config = {
   env,
   production,
+  host: str('HOST', '127.0.0.1'),
   port: int('PORT', 3020, 1),
   privateApiUrl: str('PRIVATE_API_URL', 'http://127.0.0.1:3010').replace(/\/+$/, ''),
   privateApiTimeoutMs: int('PRIVATE_API_TIMEOUT_MS', 8000, 500),

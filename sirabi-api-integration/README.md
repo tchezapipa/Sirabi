@@ -15,6 +15,8 @@ npm start                     # http://127.0.0.1:3020
 
 Health check: `GET http://127.0.0.1:3020/health`.
 
+O gateway escuta por omissão em `HOST=127.0.0.1` (não exposto na rede local/internet diretamente). Em produção está publicado em HTTPS via `../sirabi-gateway-relay/` (Worker Cloudflare + agente local) em `https://sirabi-public-gateway.guelchibro.workers.dev/api/public`; o `TRUST_PROXY=1` é obrigatório nesse cenário para usar o IP real do cliente no rate limit e auditoria.
+
 ## Endpoints públicos
 
 Base: `/api/public`

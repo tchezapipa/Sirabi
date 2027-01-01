@@ -35,3 +35,31 @@ if (-not (Test-Port 3010)) {
     -RedirectStandardOutput (Join-Path $root 'backend\backend3010.log') `
     -RedirectStandardError (Join-Path $root 'backend\backend3010.err.log')
 }
+
+# 3) Gateway publico (Express + TypeScript, apenas 127.0.0.1:3020)
+if (-not (Test-Port 3020)) {
+  $gwDir = Join-Path $root 'sirabi-api-integration'
+  if (Test-Path (Join-Path $gwDir 'dist\app.js')) {
+    Start-Process -FilePath 'node' -WorkingDirectory $gwDir -WindowStyle Hidden `
+      -ArgumentList 'dist/app.js' `
+      -RedirectStandardOutput (Join-Path $gwDir 'gateway.log') `
+      -RedirectStandardError (Join-Path $gwDir 'gateway.err.log')
+    for ($i = 0; $i -lt 30; $i++) {
+      Start-Sleep -Milliseconds 300
+      if (Test-Port 3020) { break }
+    }
+  }
+}
+
+# 4) Agente local do relay HTTPS Cloudflare (Worker sirabi-public-gateway -> gateway 3020)
+$relayAgent = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -match 'agent\.mjs' } | Select-Object -First 1
+if (-not $relayAgent) {
+  $relayDir = Join-Path $root 'sirabi-gateway-relay'
+  if ((Test-Path (Join-Path $relayDir 'agent.mjs')) -and (Test-Path (Join-Path $relayDir '.env'))) {
+    Start-Process -FilePath 'node' -WorkingDirectory $relayDir -WindowStyle Hidden `
+      -ArgumentList 'agent.mjs' `
+      -RedirectStandardOutput (Join-Path $relayDir 'agent.log') `
+      -RedirectStandardError (Join-Path $relayDir 'agent.err.log')
+  }
+}

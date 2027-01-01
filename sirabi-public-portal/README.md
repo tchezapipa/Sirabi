@@ -22,20 +22,28 @@ npm run dev        # http://127.0.0.1:5180
 
 `.env.development` aponta para `http://127.0.0.1:3020/api/public`.
 
+## Estado publicado (1 de janeiro de 2027)
+
+- Portal: **https://sirabi-public-portal.pages.dev** (projeto Cloudflare Pages `sirabi-public-portal`, branch `main`).
+- API pública em produção: `https://sirabi-public-gateway.guelchibro.workers.dev/api/public` (Worker + relay HTTPS para o gateway Express local; ver `../sirabi-gateway-relay/`).
+- `.env.production` aponta para esse URL; a alternativa de domínio próprio (`https://api.sirabi.ao/api/public`) fica comentada até existir DNS configurado.
+
 ## Build e publicação (Cloudflare Pages)
 
 ```powershell
 npm run build      # gera dist/
-npx wrangler pages project create sirabi-public-portal --production-branch main
-npx wrangler pages deploy dist --project-name sirabi-public-portal
+# projeto já criado; nos próximos deploys:
+npx wrangler pages deploy dist --project-name sirabi-public-portal --branch main
+# primeira vez (já executado):
+# npx wrangler pages project create sirabi-public-portal --production-branch main
 ```
 
-- Configurar `VITE_API_BASE_URL=https://api.sirabi.ao/api/public` (ou o URL real do gateway) **no momento do build**.
+- Configurar `VITE_API_BASE_URL` **no momento do build** (`.env.production`: atualmente `https://sirabi-public-gateway.guelchibro.workers.dev/api/public`). Quando existir domínio próprio, substituir por `https://api.sirabi.ao/api/public`.
 - `public/_redirects` garante o fallback SPA (`/* /index.html 200`).
 - `public/robots.txt` desaconselha indexação de `/acompanhar`.
-- Adicionar o domínio final (ex.: `https://www.sirabi.ao`) a `CORS_ORIGINS` no gateway.
+- Adicionar o domínio final (ex.: `https://www.sirabi.ao`) a `CORS_ORIGINS` no gateway e a `ALLOWED_ORIGINS` no Worker do relay.
 - Nunca colocar segredos em variáveis `VITE_*`: todas ficam visíveis no bundle do browser.
 
 ## Testes
 
-O portal foi validado com Playwright (desktop 1366×900 e mobile 390×844): todas as páginas públicas sem autenticação, submissão de pré-registo, referência, acompanhamento, telefone errado, validação de menor/consentimento, menu móvel e ausência de erros de consola/pedidos falhados (37/37). Detalhes em `docs/PORTAL_PUBLICO.md`.
+O portal foi validado com Playwright (desktop 1366×900 e mobile 390×844): todas as páginas públicas sem autenticação, submissão de pré-registo, referência, acompanhamento, telefone errado, validação de menor/consentimento, menu móvel e ausência de erros de consola/pedidos falhados — **37/37 PASS** localmente e **37/37 PASS** contra `https://sirabi-public-portal.pages.dev` com o gateway publicado. Detalhes em `../docs/PORTAL_PUBLICO.md`.

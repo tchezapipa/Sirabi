@@ -6,7 +6,7 @@ Aplicação web full-stack para registar e acompanhar cidadãos adultos (18 anos
 
 Inclui também o **Portal Público SIRABI** (portal institucional + pré-registo + acompanhamento) e a respetiva **camada de integração pública** (gateway Express), que fala com a API privada apenas servidor-para-servidor. Ver [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
 
-> Estado: **funcional em desenvolvimento**, com testes automatizados (Jest + Supertest), teste smoke E2E e validação manual no browser. O Portal Público foi validado localmente (88 verificações de API, 37 E2E público, 18 E2E privado); a publicação pública em domínio próprio está pendente de DNS/hospedagem. As limitações reais estão listadas abaixo e em [`docs/ARQUITETURA_TECNICA.md`](docs/ARQUITETURA_TECNICA.md) e [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
+> Estado: **funcional em desenvolvimento**, com testes automatizados (Jest + Supertest), teste smoke E2E e validação manual no browser. O Portal Público está **publicado** em [`https://sirabi-public-portal.pages.dev`](https://sirabi-public-portal.pages.dev), com a API pública via HTTPS em `https://sirabi-public-gateway.guelchibro.workers.dev/api/public` (Worker + relay para o gateway Express local) e testes em produção: 88 verificações de API, 37/37 E2E público e 18/18 E2E privado. O domínio próprio (`www.sirabi.ao` / `api.sirabi.ao`) e o alojamento persistente do backend/gateway continuam pendentes; limitações em [`docs/ARQUITETURA_TECNICA.md`](docs/ARQUITETURA_TECNICA.md) e [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
 
 ## Estrutura do repositório
 
@@ -30,6 +30,11 @@ SIRABI/
 │   ├── src/                  # páginas institucionais, pré-registo, acompanhamento, componentes
 │   ├── public/               # _redirects (SPA), robots.txt, favicon.svg
 │   └── dist/                 # build estático para Cloudflare Pages
+├── sirabi-gateway-relay/     # Relay HTTPS Cloudflare Worker + agente local (publica o gateway 3020)
+│   ├── worker.js             # Worker + Durable Object (WebSocket para o agente)
+│   ├── agent.mjs             # Agente local: Worker → gateway Express 127.0.0.1:3020
+│   ├── wrangler.jsonc        # Configuração do Worker e ALLOWED_ORIGINS
+│   └── .env.example          # Modelo de configuração (copiar para .env)
 ├── migrations/               # migrações SurrealQL versionadas (001 a 005)
 ├── docs/                     # arquitetura técnica, roadmap, entregas e portal público
 └── surdb/                    # pasta de apoio ao SurrealDB (vazia neste momento)
@@ -44,7 +49,9 @@ SIRABI/
 | Portal público (`sirabi-public-portal/`) | 5180 | `cd sirabi-public-portal && npm run dev` |
 | Frontend privado (`frontend/myapp/`) | 3008 | `cd frontend/myapp && npm run dev` |
 
-O browser só contacta o gateway (`VITE_API_BASE_URL`, por omissão `http://127.0.0.1:3020/api/public` em desenvolvimento). A chave de integração e os segredos ficam no servidor. Arquitetura, endpoints, variáveis de ambiente, deploy em Cloudflare Pages/HTTPS, Turnstile e checklist de testes em [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
+O browser só contacta o gateway (`VITE_API_BASE_URL`, por omissão `http://127.0.0.1:3020/api/public` em desenvolvimento; em produção `https://sirabi-public-gateway.guelchibro.workers.dev/api/public`). A chave de integração e os segredos ficam no servidor. O gateway escuta apenas em `127.0.0.1:3020` e é publicado via HTTPS pelo Worker `sirabi-public-gateway` + agente local (`sirabi-gateway-relay/`). `.\start-sirabi.ps1` arranca SurrealDB, backend, gateway e agente de forma idempotente.
+
+**Publicação atual:** portal em [`https://sirabi-public-portal.pages.dev`](https://sirabi-public-portal.pages.dev) (Cloudflare Pages); API pública em `https://sirabi-public-gateway.guelchibro.workers.dev/api/public`; frontend privado em `https://sirabi.guelchibro.workers.dev`. O domínio próprio (`www.sirabi.ao`/`api.sirabi.ao`) e o alojamento persistente do backend/gateway estão pendentes — ver [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md) (secções 7 e 9) e [`sirabi-gateway-relay/README.md`](sirabi-gateway-relay/README.md). Arquitetura, endpoints, variáveis de ambiente, Turnstile e checklist de testes em [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
 
 ## Requisitos
 
@@ -62,19 +69,19 @@ surreal start --user root --pass root
 
 Fica disponível em `http://127.0.0.1:8000`. **Atenção:** sem caminho de armazenamento o SurrealDB 4 arranca em memória e os dados perdem-se quando o processo para. Para persistência, ver [SurrealDB persistente e backup](#surrealdb-persistente-e-backup).
 
-### 2. Backend (API na porta 3001)
+### 2. Backend (API na porta 3010)
 
 ```powershell
 cd backend
 npm install
 Copy-Item .env.example .env    # edite segredos/credenciais
-npm run setup                  # aplica migrações 001–003 e cria o superadministrador
-npm start                      # http://localhost:3001  (ou: npm run dev, com nodemon)
+npm run setup                  # aplica migrações 001–005 e cria o superadministrador
+npm start                      # http://localhost:3010  (ou: npm run dev, com nodemon)
 ```
 
 - O arranque do servidor também aplica automaticamente migrações em falta e carrega as permissões RBAC.
 - Credenciais de desenvolvimento presentes no `backend/.env` atual: `admin@sirabi.ao` / `SirabiAdmin2026!`. **São apenas de desenvolvimento — altere-as em qualquer ambiente real.**
-- Health check: `GET http://localhost:3001/health`.
+- Health check: `GET http://localhost:3010/health`.
 
 ### 3. Frontend (porta 3008)
 
@@ -84,7 +91,7 @@ npm install
 npm run dev                    # http://localhost:3008
 ```
 
-O frontend chama a API em `http://localhost:3001/api` (configurável com `VITE_API_URL` no momento do build).
+O frontend chama a API em `http://localhost:3010/api` (configurável com `VITE_API_URL` no momento do build).
 
 **Build de produção / PWA:**
 
@@ -99,7 +106,7 @@ O service worker (`public/sw.js`) só é registado no build de produção (`impo
 
 | Onde | Comando | Efeito |
 |---|---|---|
-| `backend/` | `npm start` / `npm run dev` | Arranca a API (node / nodemon) na porta 3001 |
+| `backend/` | `npm start` / `npm run dev` | Arranca a API (node / nodemon) na porta 3010 |
 | `backend/` | `npm run migrate` | Aplica migrações SurrealQL em falta |
 | `backend/` | `npm run seed` | Cria o superadministrador a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD` (idempotente) |
 | `backend/` | `npm run setup` | `migrate` + `seed` |
@@ -132,7 +139,7 @@ cd backend
 npm run test:smoke
 ```
 
-Executa 45 verificações contra a API em execução na porta 3001 usando as credenciais de `backend/.env`. **Cria registos** (cidadãos, processos, utilizadores, geografia) na base configurada — por isso foi executado na base de desenvolvimento antes da limpeza final desta entrega.
+Executa 45 verificações contra a API em execução na porta 3010 usando as credenciais de `backend/.env`. **Cria registos** (cidadãos, processos, utilizadores, geografia) na base configurada — por isso foi executado na base de desenvolvimento antes da limpeza final desta entrega.
 
 ## Funcionalidades
 

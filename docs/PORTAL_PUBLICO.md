@@ -1,6 +1,6 @@
 # SIRABI — Portal Público e Camada de Integração Pública
 
-Documento técnico da entrega do Portal Público do SIRABI. Estado: **implementado e validado localmente** (backend privado + gateway + portal). A publicação em domínio público depende de DNS/hospedagem definitivos e está descrita na secção 7.
+Documento técnico da entrega do Portal Público do SIRABI. Estado: **implementado, validado e publicado** em `https://sirabi-public-portal.pages.dev` (Cloudflare Pages), com o gateway público disponível via HTTPS em `https://sirabi-public-gateway.guelchibro.workers.dev/api/public` (Cloudflare Worker + relay para o gateway Express local). A ligação a domínio próprio (`www.sirabi.ao` / `api.sirabi.ao`) depende apenas de DNS/decisão de infraestrutura (ver secção 7.5).
 
 ## 1. Arquitetura
 
@@ -254,6 +254,28 @@ npm start
 
 Os nomes são exemplos/configuração sugerida; a disponibilidade e o DNS reais devem ser confirmados antes do deploy. O portal não deve apontar para `127.0.0.1` em produção.
 
+### 7.5 Publicação efetuada (1 de janeiro de 2027)
+
+Como não existe ainda domínio próprio com DNS configurado nem servidor dedicado para o gateway, foi usada a infraestrutura Cloudflare já autenticada:
+
+| Componente | Endereço publicado | Notas |
+|---|---|---|
+| Portal Público | `https://sirabi-public-portal.pages.dev` | Cloudflare Pages, projeto `sirabi-public-portal`, branch `main`, `public/_redirects` ativo (`/pre-registo`, `/acompanhar`, etc. devolvem 200). |
+| Gateway público | `https://sirabi-public-gateway.guelchibro.workers.dev/api/public` | Worker `sirabi-public-gateway` com Durable Object que reencaminha por WebSocket para o agente local (`sirabi-gateway-relay/agent.mjs`) e deste para `http://127.0.0.1:3020`. |
+| Plataforma privada | `https://sirabi.guelchibro.workers.dev` (frontend) | Worker `sirabi` restaurado com o build privado atual (inclui «Pré-registos públicos»). O acesso ao backend local a partir deste URL público é bloqueado pelo browser (Local Network Access); a gestão privada funciona em `http://localhost:3008` e o backend continua privado em `127.0.0.1:3010`. |
+| Backend privado + SurrealDB | local (`127.0.0.1:3010` / `8001`) | Continuam na máquina de desenvolvimento; o relay só publica a camada de integração pública. |
+
+Segredos de produção foram gerados aleatoriamente (64 hex cada) e colocados em `backend/.env`, `sirabi-api-integration/.env` (com `NODE_ENV=production`, `HOST=127.0.0.1`, `TRUST_PROXY=1`) e `sirabi-gateway-relay/.env` (token do túnel, também guardado como segredo do Worker). Os ficheiros `.env` não são versionados.
+
+`start-sirabi.ps1` arranca automaticamente SurrealDB, backend, gateway (se `dist/app.js` existir) e agente do relay, de forma idempotente. O Worker e o agente mantêm a ligação WebSocket ativa; se o PC local ou o agente parar, o portal continua a carregar (estático) e a API pública responde 503 genérico até o agente regressar.
+
+Passos para domínio próprio (quando decidido):
+
+1. Adicionar `www.sirabi.ao` ao projeto Cloudflare Pages e criar o CNAME indicado.
+2. Publicar o gateway num host Node persistente com HTTPS (`https://api.sirabi.ao/api/public`) **ou** apontar um domínio personalizado do Worker `sirabi-public-gateway` para `api.sirabi.ao`.
+3. Atualizar `sirabi-public-portal/.env.production` (`VITE_API_BASE_URL`), `CORS_ORIGINS` em `sirabi-api-integration/.env`, `ALLOWED_ORIGINS` em `sirabi-gateway-relay/wrangler.jsonc` e reconstruir/republicar o portal e o Worker.
+4. Ativar Turnstile com chaves de produção e repetir os testes da secção 8 contra os domínios finais.
+
 ## 8. Testes e critérios de aceitação
 
 ### 8.1 Testes executados localmente (resultado final)
@@ -265,6 +287,9 @@ Os nomes são exemplos/configuração sugerida; a disponibilidade e o DNS reais 
 | E2E browser da plataforma privada (login, lista de pré-registos, atualização de estado, persistência, tracking atualizado, sem criação de cidadãos/processos) | **18/18 PASS** |
 | Build do portal (`npm run build`) e do gateway (`npm run build`) | PASS |
 | Arranque do gateway em `NODE_ENV=production` com segredos de exemplo | Rejeitado com erro explícito (comportamento esperado) |
+| E2E browser contra produção (`https://sirabi-public-portal.pages.dev` + gateway via Worker) | **37/37 PASS** — inclui pré-registo real `SIR-3CE8385C7282E101`, acompanhamento, telefone errado, mobile e ausência de erros |
+| E2E privado local com pré-registos criados em produção | **18/18 PASS** — estados `recebido → em_analise → encaminhado`, tracking público com 3 eventos (`SIR-69936446A0E52591`), auditoria e sem criação de cidadãos/processos |
+| Verificação de segurança em produção (rotas privadas, CORS malicioso, bundle) | PASS — `/api/users`, `/api/pre-registrations`, `/api/integration/*`, `/api/citizens` → 404 no gateway; origem `https://evil.example` → 403; bundle do portal sem segredos e sem URL privada |
 
 Cobertura do teste API (88 verificações): health; 21 províncias e aninhamento; centros e filtro; notícias e limite; estatísticas agregadas; `/config` sem segredos; CORS permitido vs. origem maliciosa (preflight e pedido real); token de formulário obrigatório/uso único; honeypot; validação de telefone; idade mínima; província inválida; campos extra rejeitados (Zod estrito); criação 201 com referência opaca `SIR-[A-F0-9]{16}`; resposta sem dados pessoais; replay idempotente 200 com mesma referência; conflito 409; confirmação na base de que só foi criado um pré-registo, nenhum cidadão e nenhum processo; verificação de acompanhamento com telefone errado/referência inexistente (401 genérico e mensagem idêntica); telefone formatado `+244 ...` aceite; token emitido e usado; ausência de token/invalidado/token para outra referência/adulterado → 401; formato inválido → 400; vista pública sem dados pessoais; rotas privadas e raiz → 404 no gateway; `/api/integration/public/*` sem/má chave → 401 e com chave → 200; endpoints privados sem JWT → 401; API privada indisponível → 503 genérico com `Retry-After` e sem fuga de detalhes, sem alteração de dados; eventos de auditoria do gateway presentes e sem telefone/nome/referência/chave em texto simples; bundle do portal sem segredos e sem URL da API privada; limite de pré-registo → 429.
 
@@ -291,7 +316,8 @@ Cobertura do E2E privado (18 verificações): login admin; menu «Pré-registos 
 
 ## 9. Limitações e trabalhos futuros
 
-- **Deploy público ainda não realizado**: o portal está construído e pronto para Cloudflare Pages, mas o domínio/DNS e o alojamento HTTPS do gateway exigem decisão e acesso à infraestrutura final. O `.env.production` do portal aponta para o exemplo `https://api.sirabi.ao/api/public`, que só funcionará depois de o gateway estar publicado nesse endereço.
+- **Publicação atual depende do PC local**: o portal público está publicado em Cloudflare Pages e o gateway em HTTPS via Worker + relay, mas o backend/SurrealDB e o próprio gateway Express continuam a correr na máquina de desenvolvimento (o SurrealDB de desenvolvimento está em memória). Para disponibilidade contínua, migrar backend e gateway para alojamento persistente com armazenamento/backups e domínio próprio (`www.sirabi.ao` / `api.sirabi.ao`), conforme secção 7.5.
+- **Domínio personalizado pendente**: `sirabi.ao` ainda não tem DNS configurado; o portal usa `sirabi-public-portal.pages.dev` e a API pública `sirabi-public-gateway.guelchibro.workers.dev`. O `.env.production` mantém comentada a alternativa `https://api.sirabi.ao/api/public`.
 - **Estado em memória no gateway**: rate limiting, tokens de formulário e nonces não são partilhados entre instâncias. Para várias réplicas é necessário armazenamento partilhado (ex.: Redis) e ajuste do rate limiter.
 - **Turnstile opcional em desenvolvimento**: sem chaves, ficam ativos token de formulário, honeypot e rate limits; em produção recomenda-se ativar Turnstile.
 - **Conteúdo institucional mínimo**: apenas 1 centro e 2 notícias semeados por migração; não existe ainda UI privada para gerir centros/notícias (podem ser adicionados por migração/seed ou evolução futura).
@@ -317,3 +343,5 @@ Cobertura do E2E privado (18 verificações): login admin; menu «Pré-registos 
 - `sirabi-api-integration/src/validation.ts`, `src/rateLimits.ts`, `src/upstream.ts`, `src/audit.ts` — validação, limites, cliente da API privada e auditoria.
 - `sirabi-public-portal/src/` — portal React; páginas `PreRegistrationPage.tsx` e `TrackingPage.tsx` concentram os fluxos críticos.
 - `sirabi-public-portal/public/_redirects`, `public/robots.txt` — configuração de SPA e indexação.
+- `sirabi-gateway-relay/worker.js`, `wrangler.jsonc`, `agent.mjs`, `.env.example` — Worker Cloudflare + Durable Object e agente local que publicam o gateway Express via HTTPS sem IP público dedicado.
+- `start-sirabi.ps1` — arranque automático local de SurrealDB, backend, gateway e agente do relay.
