@@ -93,6 +93,22 @@ app.use('/api/geography', require('./routes/geography'));
 app.use('/api/audit', require('./routes/audit'));
 app.use('/api/reports', require('./routes/reports'));
 
+// Portal Publico SIRABI:
+//  - /api/integration/public/*  -> servidor-servidor (X-Integration-Key), consumido pelo gateway
+//  - /api/pre-registrations     -> plataforma privada (JWT + permissoes RBAC)
+// O portal publico nunca acede diretamente ao SurrealDB nem a estas rotas privadas.
+if (config.env !== 'test') {
+  app.use('/api/integration', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 900,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { success: false, error: 'Limite de pedidos de integracao excedido.' },
+  }));
+}
+app.use('/api/integration/public', require('./routes/publicIntegration'));
+app.use('/api/pre-registrations', require('./routes/preRegistrations'));
+
 // Rotas de sistema (apenas superadmin / user:manage)
 app.get('/api/system/info', authenticate, requirePermission('user:manage'), async (_req, res, next) => {
   try {
@@ -176,6 +192,12 @@ function assertProductionConfig() {
   }
   if (!config.jwtSecret || config.jwtSecret.length < 32) {
     if (!problems.some((p) => p.startsWith('JWT_SECRET'))) problems.push('JWT_SECRET demasiado curto.');
+  }
+  if (!process.env.PUBLIC_INTEGRATION_KEY || String(config.publicPortal.integrationKey).startsWith('dev-public') || String(config.publicPortal.integrationKey).length < 32) {
+    problems.push('PUBLIC_INTEGRATION_KEY deve ser definido com pelo menos 32 caracteres (e não o valor de desenvolvimento).');
+  }
+  if (!process.env.PUBLIC_TRACKING_SECRET || String(config.publicPortal.trackingSecret).startsWith('dev-public') || String(config.publicPortal.trackingSecret).length < 32) {
+    problems.push('PUBLIC_TRACKING_SECRET deve ser definido com pelo menos 32 caracteres (e não o valor de desenvolvimento).');
   }
   if (problems.length > 0) {
     throw new Error(`Configuração de produção inválida:\n - ${problems.join('\n - ')}`);

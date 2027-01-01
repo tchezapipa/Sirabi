@@ -121,7 +121,7 @@ async function writeAudit(req, action, resource, resourceId, details) {
       `CREATE audit_logs CONTENT $data`,
       {
         data: {
-          user: user ? user.recordId : undefined,
+          user: user && user.recordId ? user.recordId : undefined,
           user_email: user ? user.email : 'sistema',
           user_role: user ? user.role : 'sistema',
           action: String(action).slice(0, 60),

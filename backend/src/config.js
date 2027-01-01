@@ -55,6 +55,11 @@ const config = {
   },
   uploadsDir: path.resolve(process.env.UPLOADS_DIR || path.join(__dirname, '..', 'uploads')),
   maxUploadBytes: intEnv('MAX_UPLOAD_MB', 5, { min: 1 }) * 1024 * 1024,
+  publicPortal: {
+    integrationKey: process.env.PUBLIC_INTEGRATION_KEY || 'dev-public-integration-key-change-me',
+    trackingSecret: process.env.PUBLIC_TRACKING_SECRET || 'dev-public-tracking-secret-change-me',
+    trackingTtlMinutes: intEnv('PUBLIC_TRACKING_TTL_MINUTES', 20, { min: 1 }),
+  },
 };
 
 config.smtpConfigured = Boolean(config.smtp.host);

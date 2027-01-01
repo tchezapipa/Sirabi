@@ -256,3 +256,30 @@ export interface DuplicateCheckResponse {
   total: number;
   duplicates: DuplicateCandidate[];
 }
+
+export interface PreRegistration {
+  id: string;
+  reference: string;
+  full_name: string;
+  sex: string;
+  date_of_birth: string | null;
+  calculated_age: number;
+  phone_contact: string;
+  email: string | null;
+  province_id: string | null;
+  province: string | null;
+  municipality_id: string | null;
+  municipality: string | null;
+  commune_id: string | null;
+  commune: string | null;
+  documentary_situation: string;
+  documentary_situation_label: string;
+  notes: string | null;
+  status: string;
+  status_label: string;
+  status_note: string | null;
+  source: string;
+  consent_terms: boolean;
+  created_at: string | null;
+  updated_at: string | null;
+}

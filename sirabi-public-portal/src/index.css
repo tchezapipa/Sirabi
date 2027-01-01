@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-gold-500 ring-offset-2;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-brand-950;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-brand-800 text-white hover:bg-brand-700 active:bg-brand-900;
+  }
+
+  .btn-gold {
+    @apply bg-gold-400 text-brand-950 hover:bg-gold-300 active:bg-gold-500;
+  }
+
+  .btn-outline {
+    @apply border border-brand-300 bg-white text-brand-800 hover:border-brand-500 hover:bg-brand-50;
+  }
+
+  .btn-outline-light {
+    @apply border border-white/40 bg-white/5 text-white hover:bg-white/15;
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+  }
+
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25 disabled:cursor-not-allowed disabled:bg-slate-100;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-xs font-medium text-red-600;
+  }
+
+  .field-hint {
+    @apply mt-1.5 text-xs text-slate-500;
+  }
+
+  .alert {
+    @apply flex items-start gap-3 rounded-lg border px-4 py-3 text-sm leading-relaxed;
+  }
+
+  .alert-error {
+    @apply border-red-200 bg-red-50 text-red-800;
+  }
+
+  .alert-success {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-800;
+  }
+
+  .alert-info {
+    @apply border-sky-200 bg-sky-50 text-sky-900;
+  }
+
+  .alert-warning {
+    @apply border-amber-200 bg-amber-50 text-amber-900;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .prose-inst p {
+    @apply mb-4 leading-relaxed text-slate-600;
+  }
+
+  .prose-inst h2 {
+    @apply mb-3 mt-8 text-xl font-bold;
+  }
+
+  .prose-inst h3 {
+    @apply mb-2 mt-6 text-base font-semibold text-brand-900;
+  }
+
+  .prose-inst ul {
+    @apply mb-4 list-disc space-y-1.5 pl-6 text-slate-600;
+  }
+
+  .skip-link {
+    @apply sr-only;
+  }
+
+  .skip-link:focus {
+    @apply not-sr-only fixed left-4 top-4 z-50 rounded-lg bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-lg;
+  }
+}
+
+@keyframes sirabi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: sirabi-spin 0.8s linear infinite;
+}

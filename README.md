@@ -4,7 +4,9 @@
 
 Aplicação web full-stack para registar e acompanhar cidadãos adultos (18 anos ou mais) sem Bilhete de Identidade (BI): ficha do cidadão, deteção de duplicados, processos de regularização documental com 8 estados, geografia hierárquica (província → município → comuna → bairro) e agentes de registo, utilizadores com RBAC, relatórios exportáveis (CSV/Excel), auditoria e PWA (shell offline).
 
-> Estado: **funcional em desenvolvimento**, com testes automatizados (Jest + Supertest), teste smoke E2E e validação manual no browser. As limitações reais estão listadas abaixo e em [`docs/ARQUITETURA_TECNICA.md`](docs/ARQUITETURA_TECNICA.md).
+Inclui também o **Portal Público SIRABI** (portal institucional + pré-registo + acompanhamento) e a respetiva **camada de integração pública** (gateway Express), que fala com a API privada apenas servidor-para-servidor. Ver [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
+
+> Estado: **funcional em desenvolvimento**, com testes automatizados (Jest + Supertest), teste smoke E2E e validação manual no browser. O Portal Público foi validado localmente (88 verificações de API, 37 E2E público, 18 E2E privado); a publicação pública em domínio próprio está pendente de DNS/hospedagem. As limitações reais estão listadas abaixo e em [`docs/ARQUITETURA_TECNICA.md`](docs/ARQUITETURA_TECNICA.md) e [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
 
 ## Estrutura do repositório
 
@@ -17,14 +19,32 @@ SIRABI/
 │   ├── jest.config.cjs
 │   ├── .env.example          # modelo de configuração (copiar para .env)
 │   └── package.json
-├── frontend/myapp/           # SPA React + TypeScript + Vite (porta 3008)
-│   ├── src/                  # App, páginas, componentes, api, auth, tipos, estilos
+├── frontend/myapp/           # SPA privada React + TypeScript + Vite (porta 3008)
+│   ├── src/                  # App, páginas (inclui Pré-registos públicos), componentes, api, auth, tipos, estilos
 │   ├── public/               # manifest.webmanifest, sw.js, favicon.svg, icons.svg
 │   └── dist/                 # build de produção (gerado por npm run build)
-├── migrations/               # migrações SurrealQL versionadas (001, 002, 003)
-├── docs/                     # arquitetura técnica, roadmap e entregas realizadas
+├── sirabi-api-integration/   # Gateway público Express + TypeScript (porta 3020)
+│   ├── src/                  # config, app, rotas públicas, validação Zod, segurança, rate limits, upstream, auditoria
+│   └── .env.example          # modelo de configuração do gateway (copiar para .env)
+├── sirabi-public-portal/     # Portal Público React + Vite + TypeScript + Tailwind (porta 5180; Cloudflare Pages)
+│   ├── src/                  # páginas institucionais, pré-registo, acompanhamento, componentes
+│   ├── public/               # _redirects (SPA), robots.txt, favicon.svg
+│   └── dist/                 # build estático para Cloudflare Pages
+├── migrations/               # migrações SurrealQL versionadas (001 a 005)
+├── docs/                     # arquitetura técnica, roadmap, entregas e portal público
 └── surdb/                    # pasta de apoio ao SurrealDB (vazia neste momento)
 ```
+
+### Portal Público (resumo)
+
+| Componente | Porta local | Arranque |
+|---|---:|---|
+| API privada (`backend/`) | 3010 | `cd backend && npm start` |
+| Gateway público (`sirabi-api-integration/`) | 3020 | `cd sirabi-api-integration && npm run build && npm start` |
+| Portal público (`sirabi-public-portal/`) | 5180 | `cd sirabi-public-portal && npm run dev` |
+| Frontend privado (`frontend/myapp/`) | 3008 | `cd frontend/myapp && npm run dev` |
+
+O browser só contacta o gateway (`VITE_API_BASE_URL`, por omissão `http://127.0.0.1:3020/api/public` em desenvolvimento). A chave de integração e os segredos ficam no servidor. Arquitetura, endpoints, variáveis de ambiente, deploy em Cloudflare Pages/HTTPS, Turnstile e checklist de testes em [`docs/PORTAL_PUBLICO.md`](docs/PORTAL_PUBLICO.md).
 
 ## Requisitos
 

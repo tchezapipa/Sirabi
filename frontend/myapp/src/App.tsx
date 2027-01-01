@@ -5,6 +5,7 @@ import { errorMessage } from './geo';
 import { Alert, Spinner } from './components/ui';
 import { DashboardPage } from './pages/Dashboard';
 import { CitizensPage } from './pages/Citizens';
+import { PreRegistrationsPage } from './pages/PreRegistrations';
 import { SearchPage } from './pages/Search';
 import { ProcessesPage } from './pages/Processes';
 import { GeographyPage } from './pages/Geography';
@@ -12,7 +13,7 @@ import { UsersPage } from './pages/Users';
 import { AuditPage } from './pages/Audit';
 import { ReportsPage } from './pages/Reports';
 
-type PageKey = 'dashboard' | 'citizens' | 'search' | 'processes' | 'geography' | 'users' | 'audit' | 'reports';
+type PageKey = 'dashboard' | 'citizens' | 'pre_registrations' | 'search' | 'processes' | 'geography' | 'users' | 'audit' | 'reports';
 
 interface NavItem {
   key: PageKey;
@@ -25,6 +26,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { key: 'dashboard', label: 'Painel', icon: '◈', section: 'Visão geral', perms: ['dashboard:read'] },
   { key: 'citizens', label: 'Cidadãos', icon: '👥', section: 'Registo', perms: ['citizen:read'] },
+  { key: 'pre_registrations', label: 'Pré-registos públicos', icon: '📝', section: 'Registo', perms: ['citizen:read'] },
   { key: 'search', label: 'Pesquisa e duplicados', icon: '🔎', section: 'Registo', perms: ['citizen:read'] },
   { key: 'processes', label: 'Processos de BI', icon: '📁', section: 'Registo', perms: ['process:read'] },
   { key: 'geography', label: 'Geografia e agentes', icon: '🗺', section: 'Administração', perms: ['geography:read'] },
@@ -145,6 +147,7 @@ function Shell() {
     switch (activeKey) {
       case 'dashboard': return <DashboardPage />;
       case 'citizens': return <CitizensPage />;
+      case 'pre_registrations': return <PreRegistrationsPage />;
       case 'search': return <SearchPage />;
       case 'processes': return <ProcessesPage />;
       case 'geography': return <GeographyPage />;
